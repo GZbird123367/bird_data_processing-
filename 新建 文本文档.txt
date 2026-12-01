@@ -1,0 +1,60 @@
+###################################################################
+#Temporal entropy - Ht (Sueur et al. 2008)
+if(Ht==TRUE)
+	{
+	 th2<-function (env) 
+		{
+		options(warn = -1)
+		if (is.na(env)) 
+		z <- 0
+		else {
+		options(warn = 0)
+		if (any(env < 0, na.rm = TRUE)) 
+			stop("data must be an envelope, i. e. a vector including positive values only.")
+		N <- length(env)
+		env <- env/sum(env)
+		if (any(is.nan(env))) 
+			{
+			warning("Caution! There is no signal in this data set! The temporal entropy is null!", call. = FALSE)
+			return(0)
+			}
+		if (sum(env)/(N * env[1]) == 1 | sum(env)/N == 1) 
+			{
+			warning("Caution! This is a square signal. The temporal entropy is null!", call. = FALSE)
+			return(0)
+			}
+		env[env == 0] <- 1e-07
+		env <- env/sum(env)
+		z <- -sum(env * log(env))/log(N)
+		}
+		return(z)
+	}
+
+	env_left<-env(wave@left,f,plot=F,envt="abs")
+	env_left<-env_left/sum(as.numeric(env_left))
+	Ht_left<-th2(env_left)
+	Table_left<-cbind(Table_left,Ht_left)
+	if(wave@stereo==TRUE)
+		{
+		env_right<-env(wave@right,f,plot=F,envt="abs")
+		env_right<-env_right/sum(as.numeric(env_right))
+		Ht_right<-th2(env_right)
+		Table_right<-cbind(Table_right,Ht_right)
+		}
+	}
+
+
+
+
+###################################################################
+# Acoustic Entropy index - H (Sueur et al. 2008, joo et al. 2011)
+if(H==TRUE)
+	{
+	H_left=Hf_left*Ht_left
+	Table_left<-cbind(Table_left,H_left)
+		if(wave@stereo==TRUE)
+			{
+			H_right=Hf_right*Ht_right
+			Table_right<-cbind(Table_right,H_right)
+			}
+	}
